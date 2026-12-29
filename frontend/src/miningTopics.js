@@ -1,5 +1,4 @@
 import equiposImg from './assets/mineria-equipos.jpg'
-import granjasImg from './assets/mineria-granjas.jpg'
 
 /** Secciones de minería: cada una es una tarjeta en /mineria y una página en /mineria/:slug. */
 export const miningTopics = [
@@ -14,6 +13,12 @@ export const miningTopics = [
       alt: 'Dos equipos ASIC AvalonMiner A10 vistos de atrás y de frente, con sus ventiladores',
       author: 'Canaan',
       source: 'https://commons.wikimedia.org/wiki/File:Canaan_AvalonMiner_A10_Bitcoin_Mining_Machines.jpg',
+    },
+    ranking: {
+      title: 'ASIC más rentables por día',
+      url: '/api/coins/mining/asics',
+      refreshMs: 60 * 60 * 1000,
+      note: 'Estimación entre los modelos que seguimos, con la media de los últimos 7 días de cada red y el último precio diario (Coin Metrics). Ganancia = ingresos − electricidad; no incluye el precio del equipo, la comisión del pool ni la refrigeración.',
     },
     sections: [
       {
@@ -39,12 +44,16 @@ export const miningTopics = [
     title: 'Granjas de minería',
     summary: 'Cómo funcionan los lugares donde trabajan miles de equipos a la vez.',
     image: {
-      src: granjasImg,
-      width: 1280,
-      height: 960,
-      alt: 'Pasillo de una granja de minería con estantes llenos de equipos y cables a ambos lados',
-      author: 'MikeBogosian',
-      source: 'https://commons.wikimedia.org/wiki/File:Argo_Blockchain_Mirabel_Facility.jpg',
+      src: '/rig-minero.jpg',
+      width: 1920,
+      height: 1200,
+      alt: 'Rig de minería con varias tarjetas gráficas en fila, conectadas con cables rojos y azules',
+    },
+    ranking: {
+      title: 'Placas de video más rentables por día',
+      url: '/api/coins/mining/gpus',
+      refreshMs: 5 * 60 * 1000,
+      note: 'Estimación por placa, con la moneda que más gana entre Pearl, Zano y Conflux, según el estado actual de cada red (WoolyPooly) y su precio (CoinGecko). Ganancia = ingresos − electricidad de la placa; no incluye el precio del equipo, el consumo del resto del rig, la comisión del pool ni la refrigeración.',
     },
     sections: [
       {

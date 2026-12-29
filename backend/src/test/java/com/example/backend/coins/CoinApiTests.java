@@ -1,5 +1,6 @@
 package com.example.backend.coins;
 
+import static org.hamcrest.Matchers.closeTo;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -35,6 +36,8 @@ class CoinApiTests {
 	private final TestClock clock = new TestClock();
 	private MockRestServiceServer coinGecko;
 	private MockRestServiceServer hashRates;
+	private MockRestServiceServer asics;
+	private MockRestServiceServer pools;
 	private MockRestServiceServer google;
 	private MockMvc mvc;
 
@@ -44,10 +47,16 @@ class CoinApiTests {
 		coinGecko = MockRestServiceServer.bindTo(builder).build();
 		RestClient.Builder hashRateBuilder = RestClient.builder();
 		hashRates = MockRestServiceServer.bindTo(hashRateBuilder).build();
+		RestClient.Builder asicBuilder = RestClient.builder();
+		asics = MockRestServiceServer.bindTo(asicBuilder).build();
+		RestClient.Builder poolBuilder = RestClient.builder();
+		pools = MockRestServiceServer.bindTo(poolBuilder).build();
+		CoinService coins = new CoinService(builder, clock);
 		RestClient.Builder newsBuilder = RestClient.builder();
 		google = MockRestServiceServer.bindTo(newsBuilder).build();
 		mvc = MockMvcBuilders
-			.standaloneSetup(new CoinController(new CoinService(builder, clock), new HashRateService(hashRateBuilder, clock),
+			.standaloneSetup(new CoinController(coins, new HashRateService(hashRateBuilder, clock),
+					new AsicService(asicBuilder, clock), new GpuService(poolBuilder, coins, clock),
 					new NewsService(newsBuilder, clock)))
 			.build();
 	}
@@ -185,6 +194,62 @@ class CoinApiTests {
 		mvc.perform(get(url)).andExpect(status().isOk());
 		mvc.perform(get(url)).andExpect(status().isOk());
 		hashRates.verify();
+	}
+
+	@Test
+	void calculaLosIngresosDeCadaAsicYConservaLosUltimos() throws Exception {
+		String url = "/api/coins/mining/asics";
+		// Zcash: los mineros cobran el 80% de lo emitido. Litecoin sin Dogecoin no alcanza para Scrypt.
+		String body = """
+				{"data":[
+				{"asset":"zec","time":"2025-12-30T00:00:00Z","HashRate":"40","IssTotNtv":"1000","FeeTotNtv":"0","PriceUSD":"1"},
+				{"asset":"zec","time":"2025-12-31T00:00:00Z","HashRate":"40","IssTotNtv":"1000","FeeTotNtv":"0","PriceUSD":"500"},
+				{"asset":"zec","time":"2026-01-01T00:00:00Z","PriceUSD":"9"},
+				{"asset":"ltc","time":"2025-12-31T00:00:00Z","HashRate":"2","IssTotNtv":"1","FeeTotNtv":"0","PriceUSD":"1"}]}""";
+		asics.expect(requestTo(containsString("IssTotNtv"))).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+		asics.expect(requestTo(containsString("IssTotNtv"))).andRespond(json(body));
+		asics.expect(requestTo(containsString("IssTotNtv"))).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+
+		mvc.perform(get(url)).andExpect(status().isServiceUnavailable());
+		for (int i = 0; i < 2; i++) {
+			mvc.perform(get(url))
+				.andExpect(jsonPath("$.length()").value(3))
+				.andExpect(jsonPath("$[0].name").value("Bitmain Antminer Z15 Pro"))
+				.andExpect(jsonPath("$[0].coins[0]").value("ZEC"))
+				.andExpect(jsonPath("$[0].revenue").value(closeTo(8.4, 1e-9)));
+			clock.advance(AsicService.TTL);
+		}
+		asics.verify();
+	}
+
+	@Test
+	void calculaLosIngresosDeCadaPlacaConCadaMoneda() throws Exception {
+		String url = "/api/coins/mining/gpus";
+		// Conflux no tiene precio, así que no aparece. En Zano se ignoran los 60 s del pool.
+		String body = """
+				{"prl-1":{"netHashrate":1e20,"blockTime":194,"blockReward":1940},
+				"zano-1":{"netHashrate":1e11,"blockTime":60,"blockReward":1},
+				"cfx-1":{"netHashrate":1e11,"blockTime":0.5,"blockReward":1}}""";
+		pools.expect(requestTo(containsString("woolypooly"))).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+		pools.expect(requestTo(containsString("woolypooly"))).andRespond(json(body));
+		pools.expect(requestTo(containsString("woolypooly"))).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+		for (int i = 0; i < 2; i++) {
+			expect("/simple/price?ids=pearl-2", json("{\"pearl-2\":{\"usd\":2},\"zano\":{\"usd\":3}}"));
+		}
+
+		mvc.perform(get(url)).andExpect(status().isServiceUnavailable());
+		for (int i = 0; i < 2; i++) {
+			mvc.perform(get(url))
+				.andExpect(jsonPath("$[0].name").value("NVIDIA RTX 5090"))
+				.andExpect(jsonPath("$[0].coins[0]").value("PRL"))
+				.andExpect(jsonPath("$[0].revenue").value(closeTo(7.1712, 1e-9)))
+				.andExpect(jsonPath("$[1].coins[0]").value("ZANO"))
+				.andExpect(jsonPath("$[1].revenue").value(closeTo(2.16, 1e-9)))
+				.andExpect(jsonPath("$[2].name").value("NVIDIA RTX 5080"));
+			clock.advance(GpuService.TTL);
+		}
+		pools.verify();
+		coinGecko.verify();
 	}
 
 	@Test

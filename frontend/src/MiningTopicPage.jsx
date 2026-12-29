@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
+import MinerRanking from './MinerRanking.jsx'
 import { miningTopics } from './miningTopics.js'
 import './CoinPage.css'
 import './SectionPage.css'
@@ -21,7 +22,7 @@ function MiningTopicPage() {
 
   if (!topic) return <Navigate to="/mineria" replace />
 
-  const { image, summary, sections } = topic
+  const { image, summary, ranking, sections } = topic
 
   return (
     <article className="coin section">
@@ -32,23 +33,26 @@ function MiningTopicPage() {
       <p>{summary}</p>
       <figure className="mining-photo">
         <img src={image.src} alt={image.alt} width={image.width} height={image.height} />
-        <figcaption>
-          Foto:{' '}
-          <a className="coin__link" href={image.source} target="_blank" rel="noreferrer">
-            {image.author}, Wikimedia Commons
-          </a>{' '}
-          (
-          <a
-            className="coin__link"
-            href="https://creativecommons.org/licenses/by-sa/4.0/deed.es"
-            target="_blank"
-            rel="noreferrer"
-          >
-            CC BY-SA 4.0
-          </a>
-          ), redimensionada
-        </figcaption>
+        {image.author && (
+          <figcaption>
+            Foto:{' '}
+            <a className="coin__link" href={image.source} target="_blank" rel="noreferrer">
+              {image.author}, Wikimedia Commons
+            </a>{' '}
+            (
+            <a
+              className="coin__link"
+              href="https://creativecommons.org/licenses/by-sa/4.0/deed.es"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CC BY-SA 4.0
+            </a>
+            ), redimensionada
+          </figcaption>
+        )}
       </figure>
+      {ranking && <MinerRanking key={slug} {...ranking} />}
       {sections.map((section) => (
         <section key={section.title}>
           <h2>{section.title}</h2>

@@ -29,12 +29,17 @@ class CoinController {
 
 	private final CoinService service;
 	private final HashRateService hashRates;
+	private final AsicService asics;
+	private final GpuService gpus;
 	private final NewsService news;
 	private final JsonMapper json = new JsonMapper();
 
-	CoinController(CoinService service, HashRateService hashRates, NewsService news) {
+	CoinController(CoinService service, HashRateService hashRates, AsicService asics, GpuService gpus,
+			NewsService news) {
 		this.service = service;
 		this.hashRates = hashRates;
+		this.asics = asics;
+		this.gpus = gpus;
 		this.news = news;
 	}
 
@@ -46,6 +51,16 @@ class CoinController {
 	@GetMapping("/mining")
 	ResponseEntity<byte[]> mining() {
 		return json(service.miningCoins());
+	}
+
+	@GetMapping("/mining/asics")
+	List<Miner> asics() {
+		return asics.asics();
+	}
+
+	@GetMapping("/mining/gpus")
+	List<Miner> gpus() {
+		return gpus.gpus();
 	}
 
 	@GetMapping("/trending")

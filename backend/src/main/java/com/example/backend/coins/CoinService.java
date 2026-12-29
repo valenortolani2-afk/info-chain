@@ -45,6 +45,7 @@ public class CoinService {
 	private static final String TRENDING_PATH = "/search/trending";
 	private static final String COIN_PATH = "/coins/{id}?tickers=false&community_data=false&developer_data=false";
 
+	private static final String PRICES_PATH = "/simple/price?ids={ids}&vs_currencies=usd";
 	private static final String SEARCH_PATH = "/search?query={query}";
 	private static final String CHART_PATH = "/coins/{id}/market_chart?vs_currency=usd&days={days}";
 
@@ -85,6 +86,11 @@ public class CoinService {
 
 	public byte[] coin(String id) {
 		return get("coin:" + id, COIN_TTL, COIN_PATH, id);
+	}
+
+	/** Solo el precio en dólares de varias monedas. ids: separados por comas. */
+	public byte[] prices(String ids) {
+		return get("prices:" + ids, MINING_TTL, PRICES_PATH, ids);
 	}
 
 	public byte[] search(String query) {

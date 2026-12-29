@@ -26,6 +26,16 @@ CoinService coinService(@Value("${coingecko.api-key:}") String apiKey) {
 		return new HashRateService(httpBuilder(), Clock.systemUTC());
 	}
 
+	@Bean
+	AsicService asicService() {
+		return new AsicService(httpBuilder(), Clock.systemUTC());
+	}
+
+	@Bean
+	GpuService gpuService(CoinService prices) {
+		return new GpuService(httpBuilder(), prices, Clock.systemUTC());
+	}
+
 	private static RestClient.Builder httpBuilder() {
 		HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 		JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);

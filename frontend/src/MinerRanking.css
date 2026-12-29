@@ -1,0 +1,38 @@
+.miners__cost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.miners__cost input {
+  width: 80px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-h);
+  font: inherit;
+}
+
+.miners__cost input:focus-visible {
+  outline: 2px solid #ff7a00;
+  outline-offset: 1px;
+}
+
+.section .miners__note {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+/* En móvil se ocultan los datos técnicos, pero la ganancia (última columna) se mantiene. */
+@media (max-width: 600px) {
+  .miners__table .miners__spec {
+    display: none;
+  }
+
+  .miners__table :is(th, td):last-child {
+    display: table-cell;
+  }
+}
