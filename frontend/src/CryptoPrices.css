@@ -1,0 +1,92 @@
+.crypto {
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.crypto__meta {
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+
+.crypto__error {
+  color: #d9534f;
+}
+
+.crypto__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.crypto__table th,
+.crypto__table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  text-align: left;
+}
+
+.crypto__table img {
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.crypto__symbol {
+  opacity: 0.6;
+  font-size: 0.85rem;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.up {
+  color: #2e9e5b;
+}
+
+.down {
+  color: #d9534f;
+}
+
+/* El enlace cubre toda la fila, así se puede hacer clic en cualquier parte. */
+.crypto__table tbody tr {
+  position: relative;
+}
+
+.crypto__table tbody tr:hover {
+  background: rgba(255, 122, 0, 0.1);
+}
+
+.crypto__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.crypto__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.crypto__link:focus-visible {
+  outline: none;
+}
+
+.crypto__link:focus-visible::after {
+  outline: 2px solid #ff7a00;
+  outline-offset: -2px;
+}
+
+/* En móvil no entran las cinco columnas: la capitalización está en la página de cada moneda. */
+@media (max-width: 480px) {
+  .crypto__table th,
+  .crypto__table td {
+    padding-inline: 5px;
+  }
+
+  .crypto__table :is(th, td):last-child {
+    display: none;
+  }
+}

@@ -1,0 +1,77 @@
+package com.example.backend.coins;
+
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+@RequestMapping("/api/coins")
+class CoinController {
+
+	/** Formato de los id de CoinGecko. "markets" y "list" son otras rutas de su API. */
+	private static final Pattern COIN_ID = Pattern.compile("(?!(?:markets|list)$)[a-z0-9_-][a-z0-9._-]{0,99}");
+
+	private final CoinService service;
+
+	CoinController(CoinService service) {
+		this.service = service;
+	}
+
+	@GetMapping
+	ResponseEntity<byte[]> list() {
+		return json(service.topCoins());
+	}
+
+	@GetMapping("/search")
+	ResponseEntity<byte[]> search(@RequestParam("q") String text) {
+		String query = text.strip().toLowerCase(Locale.ROOT);
+		if (query.length() < 2 || query.length() > 50) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La búsqueda debe tener entre 2 y 50 caracteres");
+		}
+		return json(service.search(query));
+	}
+
+	@GetMapping("/{id}")
+	ResponseEntity<byte[]> coin(@PathVariable String id) {
+		checkId(id);
+		return json(service.coin(id));
+	}
+
+	@GetMapping("/{id}/chart")
+	ResponseEntity<byte[]> chart(@PathVariable String id, @RequestParam(defaultValue = "7") int days) {
+		checkId(id);
+		if (!CoinService.CHART_TTL.containsKey(days)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Periodo no admitido");
+		}
+		return json(service.chart(id, days));
+	}
+
+	@ExceptionHandler
+	ResponseEntity<Void> unavailable(CoinsUnavailableException ex) {
+		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+			.header(HttpHeaders.RETRY_AFTER, Long.toString(ex.retryAfterSeconds()))
+			.build();
+	}
+
+	private static void checkId(String id) {
+		if (!COIN_ID.matcher(id).matches()) {
+			throw new CoinNotFoundException();
+		}
+	}
+
+	private static ResponseEntity<byte[]> json(byte[] body) {
+		return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(body);
+	}
+
+}
