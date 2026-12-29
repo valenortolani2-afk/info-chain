@@ -1,0 +1,41 @@
+.news-section {
+  margin-block: 32px;
+}
+
+.news {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.news li {
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.news a {
+  display: block;
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.news a:hover {
+  text-decoration: underline;
+  text-decoration-color: #ff7a00;
+  text-underline-offset: 4px;
+}
+
+.news a:focus-visible {
+  outline: 2px solid #ff7a00;
+  outline-offset: 2px;
+}
+
+.news span,
+.news__credit {
+  font-size: 14px;
+}
+
+.news__credit {
+  margin-top: 12px;
+}

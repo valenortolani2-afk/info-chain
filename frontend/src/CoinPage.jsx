@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router'
 import { getJson } from './api.js'
 import { compactFormat, formatPrice, numberFormat } from './format.js'
 import HashRateChart from './HashRateChart.jsx'
+import NewsList from './NewsList.jsx'
 import PriceChart from './PriceChart.jsx'
 import './CoinPage.css'
 
@@ -39,8 +40,8 @@ function CoinTitle({ image, name, symbol, rank }) {
   )
 }
 
-/** preview: datos básicos que ya tenía la lista o el buscador. */
-function CoinDetail({ id, preview }) {
+/** preview: datos básicos que ya tenía la lista o el buscador. newsFirst: noticias antes que los gráficos. */
+function CoinDetail({ id, preview, newsFirst }) {
   const [coin, setCoin] = useState(null)
   const [error, setError] = useState(null)
   const [notFound, setNotFound] = useState(false)
@@ -122,6 +123,8 @@ function CoinDetail({ id, preview }) {
     ...(coin.hashing_algorithm ? [['Algoritmo de hash', coin.hashing_algorithm]] : []),
   ]
 
+  const news = <NewsList coin={{ id, name: coin.name }} />
+
   return (
     <>
       {error && <p className="coin__error">{error}</p>}
@@ -143,6 +146,8 @@ function CoinDetail({ id, preview }) {
           </small>
         </p>
       )}
+
+      {newsFirst && news}
 
       <PriceChart id={id} name={coin.name} />
 
@@ -169,6 +174,8 @@ function CoinDetail({ id, preview }) {
           </a>
         </p>
       )}
+
+      {!newsFirst && news}
     </>
   )
 }
@@ -176,13 +183,14 @@ function CoinDetail({ id, preview }) {
 function CoinPage() {
   const { id } = useParams()
   const { state } = useLocation()
+  const fromNews = state?.from === 'novedades'
 
   return (
     <section className="coin">
-      <Link className="coin__link coin__back" to="/">
-        ← Volver a la lista
+      <Link className="coin__link coin__back" to={fromNews ? '/novedades' : '/'}>
+        ← {fromNews ? 'Volver a novedades' : 'Volver a la lista'}
       </Link>
-      <CoinDetail key={id} id={id} preview={state?.preview} />
+      <CoinDetail key={id} id={id} preview={state?.preview} newsFirst={fromNews} />
     </section>
   )
 }

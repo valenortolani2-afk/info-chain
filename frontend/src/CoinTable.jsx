@@ -2,7 +2,8 @@ import { Link } from 'react-router'
 import { coinPreview, compactFormat, priceFormat } from './format.js'
 import './CryptoPrices.css'
 
-function CoinTable({ coins }) {
+/** from: página de origen, para que la de la moneda sepa qué mostrar primero. */
+function CoinTable({ coins, from }) {
   return (
     <table className="crypto__table">
       <thead>
@@ -24,7 +25,7 @@ function CoinTable({ coins }) {
                 <Link
                   className="crypto__link"
                   to={`/moneda/${coin.id}`}
-                  state={{ preview: coinPreview(coin) }}
+                  state={{ preview: coinPreview(coin), from }}
                 >
                   <img src={coin.image} alt="" width="20" height="20" />
                   {coin.name} <span className="crypto__symbol">{coin.symbol.toUpperCase()}</span>

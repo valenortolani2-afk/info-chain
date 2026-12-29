@@ -1,7 +1,12 @@
 package com.example.backend.coins;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
+
+import com.example.backend.news.NewsService;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -24,10 +29,13 @@ class CoinController {
 
 	private final CoinService service;
 	private final HashRateService hashRates;
+	private final NewsService news;
+	private final JsonMapper json = new JsonMapper();
 
-	CoinController(CoinService service, HashRateService hashRates) {
+	CoinController(CoinService service, HashRateService hashRates, NewsService news) {
 		this.service = service;
 		this.hashRates = hashRates;
+		this.news = news;
 	}
 
 	@GetMapping
@@ -72,6 +80,15 @@ class CoinController {
 	@GetMapping("/{id}/hashrate")
 	HashRateService.History hashRate(@PathVariable String id) {
 		return hashRates.history(id);
+	}
+
+	/** Se busca con el nombre que da CoinGecko, no con texto libre del visitante. */
+	@GetMapping("/{id}/news")
+	List<NewsService.News> news(@PathVariable String id) {
+		checkId(id);
+		JsonNode coin = json.readTree(service.coin(id));
+		return news.about(coin.path("name").asString(), coin.path("symbol").asString())
+			.orElseThrow(() -> new CoinsUnavailableException(NewsService.RETRY_AFTER_FAILURE, null));
 	}
 
 	@ExceptionHandler

@@ -7,6 +7,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Clock;
@@ -14,6 +15,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+
+import com.example.backend.news.NewsService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +35,7 @@ class CoinApiTests {
 	private final TestClock clock = new TestClock();
 	private MockRestServiceServer coinGecko;
 	private MockRestServiceServer hashRates;
+	private MockRestServiceServer google;
 	private MockMvc mvc;
 
 	@BeforeEach
@@ -40,8 +44,11 @@ class CoinApiTests {
 		coinGecko = MockRestServiceServer.bindTo(builder).build();
 		RestClient.Builder hashRateBuilder = RestClient.builder();
 		hashRates = MockRestServiceServer.bindTo(hashRateBuilder).build();
+		RestClient.Builder newsBuilder = RestClient.builder();
+		google = MockRestServiceServer.bindTo(newsBuilder).build();
 		mvc = MockMvcBuilders
-			.standaloneSetup(new CoinController(new CoinService(builder, clock), new HashRateService(hashRateBuilder, clock)))
+			.standaloneSetup(new CoinController(new CoinService(builder, clock), new HashRateService(hashRateBuilder, clock),
+					new NewsService(newsBuilder, clock)))
 			.build();
 	}
 
@@ -178,6 +185,37 @@ class CoinApiTests {
 		mvc.perform(get(url)).andExpect(status().isOk());
 		mvc.perform(get(url)).andExpect(status().isOk());
 		hashRates.verify();
+	}
+
+	@Test
+	void filtraLasNoticiasDeLaMoneda() throws Exception {
+		expect("/coins/lighter?", json("{\"name\":\"Lighter\",\"symbol\":\"lit\"}"));
+		StringBuilder items = new StringBuilder();
+		for (String title : new String[] { "Sube LIGHTER hoy", "El token LIT avanza", "Bitcoin cae", "Lighters baratos", "Un pub lit",
+				"1 LIT a BTC", "Precio de Lighter (LIT) hoy: cotización y gráfico" }) {
+			items.append("<item><title>" + title + "</title><link>https://x</link>"
+					+ "<pubDate>Tue, 29 Dec 2026 02:00:00 GMT</pubDate></item>");
+		}
+		google.expect(ExpectedCount.once(), requestTo(containsString("q=%22Lighter%22")))
+			.andRespond(withSuccess("<rss>" + items + "</rss>", MediaType.APPLICATION_XML));
+
+		for (int i = 0; i < 2; i++) {
+			mvc.perform(get("/api/coins/lighter/news"))
+				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$[0].title").value("Sube LIGHTER hoy"))
+				.andExpect(jsonPath("$[1].title").value("El token LIT avanza"));
+		}
+		google.verify();
+	}
+
+	@Test
+	void lasNoticiasDeUnaMonedaInexistenteDan404YSiGoogleFalla503() throws Exception {
+		expect("/coins/nada?", withStatus(HttpStatus.NOT_FOUND));
+		expect("/coins/monero?", json("{\"name\":\"Monero\",\"symbol\":\"xmr\"}"));
+		google.expect(requestTo(containsString("Monero"))).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+
+		mvc.perform(get("/api/coins/nada/news")).andExpect(status().isNotFound());
+		mvc.perform(get("/api/coins/monero/news")).andExpect(status().isServiceUnavailable());
 	}
 
 	private void expect(String url, ResponseCreator response) {

@@ -4,8 +4,8 @@ import CoinTable from './CoinTable.jsx'
 import './CoinPage.css'
 import './SectionPage.css'
 
-/** Página con una introducción y una tabla de monedas. coins es null mientras carga. */
-function SectionPage({ title, tableTitle, coins, error, children }) {
+/** Página con introducción, tabla de monedas y contenido final opcional. coins es null mientras carga. */
+function SectionPage({ title, tableTitle, coins, error, children, after, from }) {
   useEffect(() => {
     window.scrollTo(0, 0)
     document.title = `${title} | info-chain`
@@ -23,7 +23,8 @@ function SectionPage({ title, tableTitle, coins, error, children }) {
       {children}
       <h2>{tableTitle}</h2>
       {error && <p className="coin__error">{error}</p>}
-      {coins ? <CoinTable coins={coins} /> : !error && <p role="status">Cargando información...</p>}
+      {coins ? <CoinTable coins={coins} from={from} /> : !error && <p role="status">Cargando información...</p>}
+      {after}
     </section>
   )
 }
