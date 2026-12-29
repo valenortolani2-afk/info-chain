@@ -11,6 +11,32 @@
   font-size: 0.9rem;
 }
 
+.crypto__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.crypto__nav a {
+  padding: 10px 24px;
+  border-radius: 8px;
+  background: #ff7a00;
+  color: #16171d;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.crypto__nav a:hover {
+  background: #ff9433;
+}
+
+.crypto__nav a:focus-visible {
+  outline: 2px solid var(--text-h);
+  outline-offset: 2px;
+}
+
 .crypto__error {
   color: #d9534f;
 }

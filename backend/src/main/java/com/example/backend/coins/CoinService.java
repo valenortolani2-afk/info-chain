@@ -25,6 +25,8 @@ public class CoinService {
 	 * seguido, agota el límite y no se puede cargar la información de cada moneda.
 	 */
 	static final Duration LIST_TTL = Duration.ofSeconds(60);
+	static final Duration MINING_TTL = Duration.ofMinutes(5);
+	static final Duration TRENDING_TTL = Duration.ofMinutes(10);
 	static final Duration COIN_TTL = Duration.ofMinutes(2);
 	static final Duration SEARCH_TTL = Duration.ofHours(1);
 	/** Periodos del gráfico, en días, y cuánto se guarda cada uno. */
@@ -39,6 +41,8 @@ public class CoinService {
 
 	private static final String BASE_URL = "https://api.coingecko.com/api/v3";
 	private static final String LIST_PATH = "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=false";
+	private static final String MINING_PATH = LIST_PATH + "&category=proof-of-work-pow";
+	private static final String TRENDING_PATH = "/search/trending";
 	private static final String COIN_PATH = "/coins/{id}?tickers=false&community_data=false&developer_data=false";
 
 	private static final String SEARCH_PATH = "/search?query={query}";
@@ -67,6 +71,16 @@ public class CoinService {
 
 	public byte[] topCoins() {
 		return get("list", LIST_TTL, LIST_PATH);
+	}
+
+	/** Las monedas de prueba de trabajo (minables) con mayor capitalización. */
+	public byte[] miningCoins() {
+		return get("mining", MINING_TTL, MINING_PATH);
+	}
+
+	/** Las monedas más buscadas en CoinGecko en las últimas 24 horas. */
+	public byte[] trending() {
+		return get("trending", TRENDING_TTL, TRENDING_PATH);
 	}
 
 	public byte[] coin(String id) {

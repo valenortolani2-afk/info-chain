@@ -31,13 +31,18 @@ class CoinApiTests {
 
 	private final TestClock clock = new TestClock();
 	private MockRestServiceServer coinGecko;
+	private MockRestServiceServer hashRates;
 	private MockMvc mvc;
 
 	@BeforeEach
 	void setUp() {
 		RestClient.Builder builder = RestClient.builder();
 		coinGecko = MockRestServiceServer.bindTo(builder).build();
-		mvc = MockMvcBuilders.standaloneSetup(new CoinController(new CoinService(builder, clock))).build();
+		RestClient.Builder hashRateBuilder = RestClient.builder();
+		hashRates = MockRestServiceServer.bindTo(hashRateBuilder).build();
+		mvc = MockMvcBuilders
+			.standaloneSetup(new CoinController(new CoinService(builder, clock), new HashRateService(hashRateBuilder, clock)))
+			.build();
 	}
 
 	@Test
@@ -104,6 +109,18 @@ class CoinApiTests {
 	}
 
 	@Test
+	void mineriaYTendenciasTienenSuPropiaRuta() throws Exception {
+		expect("category=proof-of-work-pow", json("[1]"));
+		expect("/search/trending", json("{\"coins\":[]}"));
+
+		expectBody("/api/coins/mining", "[1]");
+		expectBody("/api/coins/mining", "[1]");
+		expectBody("/api/coins/trending", "{\"coins\":[]}");
+		expectBody("/api/coins/trending", "{\"coins\":[]}");
+		coinGecko.verify();
+	}
+
+	@Test
 	void rechazaPeriodosNoAdmitidos() throws Exception {
 		mvc.perform(get("/api/coins/bitcoin/chart?days=8")).andExpect(status().isBadRequest());
 		mvc.perform(get("/api/coins/bitcoin/chart?days=max")).andExpect(status().isBadRequest());
@@ -125,6 +142,42 @@ class CoinApiTests {
 			mvc.perform(get("/api/coins/search").param("q", text)).andExpect(status().isBadRequest());
 		}
 		coinGecko.verify();
+	}
+
+	@Test
+	void convierteLaTasaDeHashAHashesPorSegundo() throws Exception {
+		hashRates.expect(ExpectedCount.once(), requestTo(containsString("assets=zec&metrics=HashRate")))
+			.andRespond(json("""
+					{"data":[{"asset":"zec","time":"2026-01-01T00:00:00.000000000Z","HashRate":"42.5"},
+					{"asset":"zec","time":"2026-01-02T00:00:00.000000000Z"}],"next_page_token":"x"}"""));
+		hashRates.expect(ExpectedCount.once(), requestTo(containsString("api.kaspa.org")))
+			.andRespond(json("""
+					[{"timestamp":1767315600000,"hashrate_kh":3,"bits":null},{"timestamp":1767229200000,"hashrate_kh":2}]"""));
+
+		for (int i = 0; i < 2; i++) {
+			mvc.perform(get("/api/coins/zcash/hashrate"))
+				.andExpect(content().json("{\"source\":\"Coin Metrics\",\"points\":[[1767225600000,4.25E10]]}"));
+		}
+		mvc.perform(get("/api/coins/kaspa/hashrate"))
+			.andExpect(content().json("{\"points\":[[1767225600000,2000.0],[1767312000000,3000.0]]}"));
+		mvc.perform(get("/api/coins/tether/hashrate")).andExpect(status().isNotFound());
+		hashRates.verify();
+	}
+
+	@Test
+	void siFallaLaTasaDeHashConservaLaUltima() throws Exception {
+		String url = "/api/coins/monero/hashrate";
+		ResponseCreator ok = json("{\"data\":[{\"time\":\"2026-01-01T00:00:00Z\",\"HashRate\":\"5\"}]}");
+		hashRates.expect(requestTo(containsString("assets=xmr"))).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+		hashRates.expect(requestTo(containsString("assets=xmr"))).andRespond(ok);
+		hashRates.expect(requestTo(containsString("assets=xmr"))).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+
+		mvc.perform(get(url)).andExpect(status().isServiceUnavailable()).andExpect(header().string("Retry-After", "31"));
+		mvc.perform(get(url)).andExpect(status().isOk());
+		clock.advance(HashRateService.TTL);
+		mvc.perform(get(url)).andExpect(status().isOk());
+		mvc.perform(get(url)).andExpect(status().isOk());
+		hashRates.verify();
 	}
 
 	private void expect(String url, ResponseCreator response) {

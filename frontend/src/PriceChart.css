@@ -99,6 +99,12 @@
   stroke-width: 2;
 }
 
+.chart__marker {
+  fill: var(--bg);
+  stroke: var(--chart-line);
+  stroke-width: 3;
+}
+
 .chart__tooltip {
   position: absolute;
   top: 16px;

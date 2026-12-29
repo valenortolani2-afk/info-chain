@@ -1,0 +1,14 @@
+.section h1 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 5vw, 44px);
+  line-height: 1.1;
+}
+
+.section h2 {
+  margin: 32px 0 12px;
+}
+
+.section p {
+  max-width: 68ch;
+  margin-bottom: 12px;
+}

@@ -23,14 +23,26 @@ class CoinController {
 	private static final Pattern COIN_ID = Pattern.compile("(?!(?:markets|list)$)[a-z0-9_-][a-z0-9._-]{0,99}");
 
 	private final CoinService service;
+	private final HashRateService hashRates;
 
-	CoinController(CoinService service) {
+	CoinController(CoinService service, HashRateService hashRates) {
 		this.service = service;
+		this.hashRates = hashRates;
 	}
 
 	@GetMapping
 	ResponseEntity<byte[]> list() {
 		return json(service.topCoins());
+	}
+
+	@GetMapping("/mining")
+	ResponseEntity<byte[]> mining() {
+		return json(service.miningCoins());
+	}
+
+	@GetMapping("/trending")
+	ResponseEntity<byte[]> trending() {
+		return json(service.trending());
 	}
 
 	@GetMapping("/search")
@@ -55,6 +67,11 @@ class CoinController {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Periodo no admitido");
 		}
 		return json(service.chart(id, days));
+	}
+
+	@GetMapping("/{id}/hashrate")
+	HashRateService.History hashRate(@PathVariable String id) {
+		return hashRates.history(id);
 	}
 
 	@ExceptionHandler

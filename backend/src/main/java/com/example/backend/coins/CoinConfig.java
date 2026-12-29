@@ -14,15 +14,24 @@ class CoinConfig {
 
 	@Bean
 CoinService coinService(@Value("${coingecko.api-key:}") String apiKey) {
-    HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-    JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
-    factory.setReadTimeout(Duration.ofSeconds(10));
-    RestClient.Builder builder = RestClient.builder().requestFactory(factory);
+    RestClient.Builder builder = httpBuilder();
     if (!apiKey.isBlank()) {
         builder.defaultHeader("x-cg-demo-api-key", apiKey);
     }
     return new CoinService(builder, Clock.systemUTC());
 }
+
+	@Bean
+	HashRateService hashRateService() {
+		return new HashRateService(httpBuilder(), Clock.systemUTC());
+	}
+
+	private static RestClient.Builder httpBuilder() {
+		HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+		JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
+		factory.setReadTimeout(Duration.ofSeconds(10));
+		return RestClient.builder().requestFactory(factory);
+	}
 
 }
 

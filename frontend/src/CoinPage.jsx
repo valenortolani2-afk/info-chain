@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { getJson } from './api.js'
 import { compactFormat, formatPrice, numberFormat } from './format.js'
+import HashRateChart from './HashRateChart.jsx'
 import PriceChart from './PriceChart.jsx'
 import './CoinPage.css'
 
@@ -144,6 +145,8 @@ function CoinDetail({ id, preview }) {
       )}
 
       <PriceChart id={id} name={coin.name} />
+
+      {coin.categories?.includes('Proof of Work (PoW)') && <HashRateChart id={id} name={coin.name} />}
 
       <dl className="coin__stats">
         {stats.map(([label, value]) => (
