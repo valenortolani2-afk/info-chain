@@ -38,6 +38,11 @@ export const coin = (id) =>
   cached(`coin:${id}`, 2 * MIN, () =>
     coingecko(`/coins/${id}?tickers=false&community_data=false&developer_data=false`))
 
+/** Solo el precio en dólares de varias monedas. ids: separados por comas. */
+export const prices = (ids) =>
+  cached(`prices:${ids}`, 5 * MIN, () =>
+    coingecko(`/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=usd`))
+
 export const search = (query) =>
   cached(`search:${query}`, HOUR, () => coingecko(`/search?query=${encodeURIComponent(query)}`))
 
