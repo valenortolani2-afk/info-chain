@@ -18,6 +18,7 @@ export const miningTopics = [
       title: 'ASIC más rentables por día',
       url: '/api/coins/mining/asics',
       refreshMs: 60 * 60 * 1000,
+      searchPlaceholder: 'Buscar ASIC por modelo, marca o moneda',
       note: 'Estimación entre los modelos que seguimos, con la media de los últimos 7 días de cada red y el último precio diario (Coin Metrics). Ganancia = ingresos − electricidad; no incluye el precio del equipo, la comisión del pool ni la refrigeración.',
     },
     sections: [
@@ -53,6 +54,7 @@ export const miningTopics = [
       title: 'Placas de video más rentables por día',
       url: '/api/coins/mining/gpus',
       refreshMs: 5 * 60 * 1000,
+      searchPlaceholder: 'Buscar placa por modelo, marca o moneda',
       note: 'Estimación por placa, con la moneda que más gana entre Pearl, Zano y Conflux, según el estado actual de cada red (WoolyPooly) y su precio (CoinGecko). Ganancia = ingresos − electricidad de la placa; no incluye el precio del equipo, el consumo del resto del rig, la comisión del pool ni la refrigeración.',
     },
     sections: [

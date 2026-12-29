@@ -8,6 +8,30 @@ const TOP = 10
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
+/** Para poder buscar por el nombre de la moneda además de su símbolo. */
+const COIN_NAMES = {
+  BTC: 'Bitcoin',
+  LTC: 'Litecoin',
+  DOGE: 'Dogecoin',
+  ZEC: 'Zcash',
+  XMR: 'Monero',
+  PRL: 'Pearl',
+  CFX: 'Conflux',
+}
+
+/** Sin espacios ni signos, para que "rtx4070ti" encuentre "RTX 4070 Ti". */
+function normalize(text) {
+  return text.toLowerCase().replace(/[^a-z0-9]/g, '')
+}
+
+/** El equipo coincide si contiene todas las palabras buscadas, en cualquier orden. */
+function matches({ name, algorithm, coins }, words) {
+  const text = [name, algorithm, ...coins, ...coins.map((coin) => COIN_NAMES[coin] ?? '')]
+    .map(normalize)
+    .join('|')
+  return words.every((word) => text.includes(word))
+}
+
 /** Deja una fila por equipo: la moneda con la que más gana. miners viene ordenado por ganancia. */
 function bestPerMiner(miners) {
   const seen = new Set()
@@ -15,22 +39,36 @@ function bestPerMiner(miners) {
 }
 
 /** Los equipos que más ganan por día, ya descontada la electricidad. */
-function MinerRanking({ title, url, refreshMs, note }) {
+function MinerRanking({ title, url, refreshMs, searchPlaceholder, note }) {
   const { data, error } = useCoinData(url, refreshMs)
   const [costText, setCostText] = useState('0.10')
+  const [query, setQuery] = useState('')
+  const words = query.trim().split(/\s+/).map(normalize).filter(Boolean)
+  const searching = query.trim() !== ''
   const cost = Math.max(0, Number(costText.replace(',', '.')) || 0)
 
-  const ranking =
-    data &&
-    bestPerMiner(
-      data
-        .map((miner) => ({ ...miner, profit: miner.revenue - (miner.watts / 1000) * 24 * cost }))
-        .sort((a, b) => b.profit - a.profit),
-    ).slice(0, TOP)
+  const miners = data
+    ?.map((miner) => ({ ...miner, profit: miner.revenue - (miner.watts / 1000) * 24 * cost }))
+    .sort((a, b) => b.profit - a.profit)
+  const ranking = miners && bestPerMiner(miners)
+  // Se busca entre todos los equipos y monedas, no solo en los que se ven sin buscar.
+  let shown = ranking?.slice(0, TOP)
+  if (miners && searching) {
+    shown = words.length ? bestPerMiner(miners.filter((miner) => matches(miner, words))) : []
+  }
 
   return (
     <section>
       <h2>{title}</h2>
+      <input
+        className="miners__search"
+        type="search"
+        aria-label={searchPlaceholder}
+        placeholder={searchPlaceholder}
+        maxLength={50}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
       <label className="miners__cost">
         Costo de la electricidad (USD por kWh)
         <input
@@ -43,7 +81,8 @@ function MinerRanking({ title, url, refreshMs, note }) {
       </label>
       {error && <p className="crypto__error">No se pudo cargar el ranking. Reintentando...</p>}
       {!data && !error && <p>Cargando...</p>}
-      {ranking && (
+      {shown?.length === 0 && <p role="status">No hay equipos que coincidan con «{query.trim()}».</p>}
+      {shown?.length > 0 && (
         <table className="crypto__table miners__table">
           <thead>
             <tr>
@@ -56,9 +95,10 @@ function MinerRanking({ title, url, refreshMs, note }) {
             </tr>
           </thead>
           <tbody>
-            {ranking.map((miner, index) => (
+            {shown.map((miner) => (
               <tr key={miner.name}>
-                <td>{index + 1}</td>
+                {/* Con otra moneda que no es la mejor del equipo, la fila no tiene puesto en el ranking. */}
+                <td>{ranking.includes(miner) ? ranking.indexOf(miner) + 1 : '—'}</td>
                 <td>
                   {miner.name}
                   <div className="crypto__symbol">
