@@ -1,0 +1,62 @@
+.mining-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.mining-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.mining-card:hover {
+  border-color: #ff7a00;
+}
+
+.mining-card:focus-visible {
+  outline: 2px solid #ff7a00;
+  outline-offset: 2px;
+}
+
+.mining-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.mining-card__text {
+  padding: 16px;
+}
+
+.mining-card h2,
+.mining-card p {
+  margin: 0;
+}
+
+.mining-card h2 {
+  margin-bottom: 6px;
+}
+
+.mining-photo {
+  margin: 24px 0 0;
+}
+
+.mining-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.mining-photo figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+}

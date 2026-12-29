@@ -1,5 +1,8 @@
+import { Link } from 'react-router'
+import { miningTopics } from './miningTopics.js'
 import SectionPage from './SectionPage.jsx'
 import { useCoinData } from './useCoinData.js'
+import './Mining.css'
 
 function MiningPage() {
   const { data, error } = useCoinData('/api/coins/mining', 60000)
@@ -16,6 +19,17 @@ function MiningPage() {
         la electricidad. Entra en cada moneda para ver su tasa de hash
         actual, los picos anteriores y su evolución.
       </p>
+      <div className="mining-cards">
+        {miningTopics.map(({ slug, title, summary, image }) => (
+          <Link key={slug} className="mining-card" to={`/mineria/${slug}`}>
+            <img src={image.src} alt="" width={image.width} height={image.height} />
+            <div className="mining-card__text">
+              <h2>{title}</h2>
+              <p>{summary}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
     </SectionPage>
   )
 }
