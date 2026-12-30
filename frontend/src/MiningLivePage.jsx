@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import GpuSearch from './GpuSearch.jsx'
 import { useCoinData } from './useCoinData.js'
 import './CryptoPrices.css'
 import './MinerRanking.css'
@@ -139,6 +140,7 @@ function MiningLivePage() {
           onChange={(event) => setCostText(event.target.value)}
         />
       </label>
+      <GpuSearch />
       <LiveTable title="ASIC" url="/api/coins/mining/asics" cost={cost} />
       <LiveTable title="Placas de video" url="/api/coins/mining/gpus" cost={cost} />
     </article>
