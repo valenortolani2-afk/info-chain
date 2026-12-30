@@ -19,6 +19,11 @@ function MiningPage() {
         la electricidad. Entra en cada moneda para ver su tasa de hash
         actual, los picos anteriores y su evolución.
       </p>
+      <p>
+        <Link className="coin__link" to="/mineria/en-vivo">
+          Ver la rentabilidad en vivo →
+        </Link>
+      </p>
       <div className="mining-cards">
         {miningTopics.map(({ slug, title, summary, image }) => (
           <Link key={slug} className="mining-card" to={`/mineria/${slug}`}>
