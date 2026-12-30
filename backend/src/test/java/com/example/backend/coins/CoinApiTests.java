@@ -1,6 +1,7 @@
 package com.example.backend.coins;
 
 import static org.hamcrest.Matchers.closeTo;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -213,12 +214,34 @@ class CoinApiTests {
 		mvc.perform(get(url)).andExpect(status().isServiceUnavailable());
 		for (int i = 0; i < 2; i++) {
 			mvc.perform(get(url))
-				.andExpect(jsonPath("$.length()").value(3))
+				.andExpect(jsonPath("$.length()").value(4))
 				.andExpect(jsonPath("$[0].name").value("Bitmain Antminer Z15 Pro"))
 				.andExpect(jsonPath("$[0].coins[0]").value("ZEC"))
 				.andExpect(jsonPath("$[0].revenue").value(closeTo(8.4, 1e-9)));
 			clock.advance(AsicService.TTL);
 		}
+		asics.verify();
+	}
+
+	@Test
+	void siFallaKaspaSoloFaltanSusEquipos() throws Exception {
+		String url = "/api/coins/mining/asics";
+		String body = """
+				{"data":[
+				{"asset":"dash","time":"2025-12-31T00:00:00Z","HashRate":"2","IssTotNtv":"1","FeeTotNtv":"0","PriceUSD":"1"},
+				{"asset":"kas","time":"2025-12-30T00:00:00Z","PriceUSD":"9"},
+				{"asset":"kas","time":"2025-12-31T00:00:00Z","PriceUSD":"0.5"}]}""";
+		asics.expect(requestTo(containsString("IssTotNtv"))).andRespond(json(body));
+		asics.expect(requestTo(containsString("info/blockreward"))).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+		asics.expect(requestTo(containsString("IssTotNtv"))).andRespond(json(body));
+		asics.expect(requestTo(containsString("info/blockreward"))).andRespond(json("{\"blockreward\":2}"));
+		asics.expect(requestTo(containsString("info/hashrate"))).andRespond(json("{\"hashrate\":864000}"));
+
+		mvc.perform(get(url)).andExpect(jsonPath("$[?(@.coins[0] != 'DASH')]").isEmpty());
+		clock.advance(AsicService.TTL);
+		// 2 monedas x 10 bloques x 86400 s / 864000 TH/s = 2 monedas por TH/s: 40 TH/s a 0,5 dólares dan 40.
+		mvc.perform(get(url))
+			.andExpect(jsonPath("$[?(@.name == 'Bitmain Antminer KS7')].revenue").value(contains(closeTo(40, 1e-9))));
 		asics.verify();
 	}
 

@@ -23,7 +23,7 @@ function change(value) {
 }
 
 /** Tabla que se actualiza sola. Compara los ingresos con la consulta anterior y con la primera de la sesión. */
-function LiveTable({ title, url, cost }) {
+function LiveTable({ id, title, url, cost }) {
   const { data, error } = useCoinData(url, REFRESH_MS)
   const [rows, setRows] = useState(null)
   const [updatedAt, setUpdatedAt] = useState(null)
@@ -58,7 +58,7 @@ function LiveTable({ title, url, cost }) {
       .sort((a, b) => b.profit - a.profit)
 
   return (
-    <section>
+    <section id={id}>
       <h2>{title}</h2>
       {error && <p className="crypto__error">{error}</p>}
       {!rows && !error && <p>Cargando...</p>}
@@ -140,9 +140,12 @@ function MiningLivePage() {
           onChange={(event) => setCostText(event.target.value)}
         />
       </label>
+      <nav className="crypto__nav">
+        <a href="#placas-de-video">Placas de video</a>
+      </nav>
       <GpuSearch />
       <LiveTable title="ASIC" url="/api/coins/mining/asics" cost={cost} />
-      <LiveTable title="Placas de video" url="/api/coins/mining/gpus" cost={cost} />
+      <LiveTable id="placas-de-video" title="Placas de video" url="/api/coins/mining/gpus" cost={cost} />
     </article>
   )
 }

@@ -15,6 +15,8 @@ const COIN_NAMES = {
   DOGE: 'Dogecoin',
   ZEC: 'Zcash',
   XMR: 'Monero',
+  ETC: 'Ethereum Classic',
+  KAS: 'Kaspa',
   PRL: 'Pearl',
   CFX: 'Conflux',
 }
@@ -43,6 +45,7 @@ function MinerRanking({ title, url, refreshMs, searchPlaceholder, note }) {
   const { data, error } = useCoinData(url, refreshMs)
   const [costText, setCostText] = useState('0.10')
   const [query, setQuery] = useState('')
+  const [showAll, setShowAll] = useState(false)
   const words = query.trim().split(/\s+/).map(normalize).filter(Boolean)
   const searching = query.trim() !== ''
   const cost = Math.max(0, Number(costText.replace(',', '.')) || 0)
@@ -52,7 +55,7 @@ function MinerRanking({ title, url, refreshMs, searchPlaceholder, note }) {
     .sort((a, b) => b.profit - a.profit)
   const ranking = miners && bestPerMiner(miners)
   // Se busca entre todos los equipos y monedas, no solo en los que se ven sin buscar.
-  let shown = ranking?.slice(0, TOP)
+  let shown = showAll ? ranking : ranking?.slice(0, TOP)
   if (miners && searching) {
     shown = words.length ? bestPerMiner(miners.filter((miner) => matches(miner, words))) : []
   }
@@ -115,6 +118,11 @@ function MinerRanking({ title, url, refreshMs, searchPlaceholder, note }) {
             ))}
           </tbody>
         </table>
+      )}
+      {!searching && ranking?.length > TOP && (
+        <button type="button" className="miners__all" onClick={() => setShowAll(!showAll)}>
+          {showAll ? `Ver solo los ${TOP} primeros` : `Ver todos (${ranking.length})`}
+        </button>
       )}
       <p className="miners__note">{note}</p>
     </section>

@@ -19,7 +19,7 @@ export const miningTopics = [
       url: '/api/coins/mining/asics',
       refreshMs: 60 * 60 * 1000,
       searchPlaceholder: 'Buscar ASIC por modelo, marca o moneda',
-      note: 'Estimación entre los modelos que seguimos, con la media de los últimos 7 días de cada red y el último precio diario (Coin Metrics). Ganancia = ingresos − electricidad; no incluye el precio del equipo, la comisión del pool ni la refrigeración.',
+      note: 'Estimación entre los modelos que seguimos, con la media de los últimos 7 días de cada red y el último precio diario (Coin Metrics; en Kaspa, el estado actual de su red). Ganancia = ingresos − electricidad; no incluye el precio del equipo, la comisión del pool ni la refrigeración.',
     },
     sections: [
       {

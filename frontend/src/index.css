@@ -19,7 +19,6 @@
   letter-spacing: 0.18px;
   color-scheme: light dark;
   color: var(--text);
-  background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -52,6 +51,8 @@
 
 body {
   margin: 0;
+  /* La foto va en el body para que se vea detrás de todo el sitio. */
+  background: var(--bg) url('/bitcoin-fondo.jpg') center / cover fixed no-repeat;
 }
 
 #root {
@@ -70,6 +71,8 @@ main {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  /* Fondo semitransparente para que el texto se lea sobre la foto. */
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
 }
 
 h1,
