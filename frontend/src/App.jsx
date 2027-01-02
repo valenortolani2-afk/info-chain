@@ -6,6 +6,7 @@ import MiningPage from './MiningPage.jsx'
 import MiningLivePage from './MiningLivePage.jsx'
 import MiningTopicPage from './MiningTopicPage.jsx'
 import NewsPage from './NewsPage.jsx'
+import TransfersPage from './TransfersPage.jsx'
 import './App.css'
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
           <Route path="/mineria/en-vivo" element={<MiningLivePage />} />
           <Route path="/mineria/:slug" element={<MiningTopicPage />} />
           <Route path="/novedades" element={<NewsPage />} />
+          <Route path="/transferencias" element={<TransfersPage />} />
           <Route path="*" element={<CryptoPrices />} />
         </Routes>
       </main>
